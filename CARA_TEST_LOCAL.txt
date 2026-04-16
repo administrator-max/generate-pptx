@@ -1,0 +1,111 @@
+============================================================
+  CARA TEST SERVER.JS DI LOCAL (WINDOWS)
+  Sebelum deploy ke Render
+============================================================
+
+PERSIAPAN
+─────────
+1. Pastikan Node.js sudah terinstall
+   Cek: buka Command Prompt → ketik:  node -v
+   Harus muncul: v18.x.x atau lebih baru
+
+   Belum ada? Download di: https://nodejs.org
+   Pilih "LTS" → install → restart CMD
+
+2. Buka File Explorer → masuk ke folder render-server/
+   (folder yang berisi server.js dan package.json)
+
+
+LANGKAH TEST
+────────────
+
+TERMINAL 1 — Jalankan server:
+┌─────────────────────────────────────────────────────┐
+│  Klik kanan di folder render-server                 │
+│  → "Open in Terminal" atau "Open Command Prompt"    │
+│                                                     │
+│  Ketik perintah berikut satu per satu:              │
+│                                                     │
+│  npm install                                        │
+│  (tunggu sampai selesai download dependencies)      │
+│                                                     │
+│  set WEBHOOK_SECRET=test-secret-123                 │
+│  node server.js                                     │
+│                                                     │
+│  Harus muncul:                                      │
+│  [Sub Agent C] Render server running on port 3000   │
+│  [Sub Agent C] Webhook secret: SET ✓               │
+└─────────────────────────────────────────────────────┘
+
+TERMINAL 2 — Jalankan test (buka terminal baru):
+┌─────────────────────────────────────────────────────┐
+│  Buka terminal baru di folder render-server         │
+│                                                     │
+│  node test-local.js                                 │
+│                                                     │
+│  Tunggu sampai selesai (5-10 detik)                 │
+└─────────────────────────────────────────────────────┘
+
+
+HASIL YANG DIHARAPKAN
+──────────────────────
+
+  TEST 1 — Health Check              ✅ OK
+  TEST 2 — Generate PPTX             ✅ OK + file output-test.pptx terbuat
+  TEST 2B — Validasi field kosong    ✅ OK (400 bad request)
+  TEST 3 — HelloSign Create          ✅ Route merespons (struktur OK)
+  TEST 3B — Auth middleware          ✅ 401 jika tanpa secret
+  TEST 4 — Webhook simulation        ✅ "Hello API Event Received"
+
+  HASIL: 6/6 test passed ✅
+  Server siap di-deploy ke Render!
+
+
+HASIL FILE TEST
+───────────────
+  Setelah test selesai, buka output-test.pptx di PowerPoint.
+  Harus muncul presentasi Capital Call dengan 5 slide:
+    Slide 1 — Cover (background navy, teks gold)
+    Slide 2 — Capital Call Summary (tabel)
+    Slide 3 — Portfolio Overview (tabel)
+    Slide 4 — Wire Transfer Instructions
+    Slide 5 — Management Approval
+
+  Jika file terbuka dengan benar → PPTX generator 100% OK.
+
+
+TEST DENGAN HELLOSIGN API KEY ASLI (opsional)
+──────────────────────────────────────────────
+  Jika ingin test koneksi ke Dropbox Sign sebelum deploy:
+
+  1. Buka test-local.js di teks editor
+  2. Cari baris:
+        const HS_API_KEY = '';
+  3. Isi dengan API key asli:
+        const HS_API_KEY = 'abc123def456...';
+  4. Jalankan ulang: node test-local.js
+  5. TEST 3 sekarang akan kirim request nyata ke Dropbox Sign
+     dan menampilkan Signature Request ID
+
+
+TROUBLESHOOTING
+───────────────
+  ❌ "npm not found"
+     → Install Node.js dari https://nodejs.org (pilih LTS)
+
+  ❌ "Cannot find module 'express'"
+     → Jalankan: npm install  (di folder render-server)
+
+  ❌ "ECONNREFUSED" di test
+     → Server belum jalan — jalankan dulu di Terminal 1
+
+  ❌ TEST 2 gagal "Missing fields"
+     → Payload dummy lengkap sudah ada di test-local.js,
+       berarti ada bug lain — cek log di Terminal 1
+
+  ❌ TEST 3 status 401
+     → WEBHOOK_SECRET di test-local.js tidak cocok
+       dengan yang di-set saat jalankan server
+       Pastikan keduanya: test-secret-123
+
+============================================================

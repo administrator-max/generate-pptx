@@ -1,0 +1,20 @@
+{
+  "name": "sub-agent-c-render",
+  "version": "3.2.0",
+  "description": "Sub Agent C — PPTX Generator + Dropbox Sign Handler (Render deployment)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "@dropbox/sign": "^1.4.0",
+    "dotenv": "^16.4.5",
+    "express": "^5.2.1",
+    "pptxgenjs": "^4.0.1"
+  },
+  "license": "ISC"
+}
